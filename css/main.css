@@ -6,11 +6,18 @@
    學院風、U2便當盒、C、G 風格留存於 css/themes/,還原方式見 css/themes/README.md。
    ========================================================================== */
 
-/* 寒蟬德黑體(自行託管,離線與 file:/// 皆可用;只宣告 400,粗體由瀏覽器合成) */
+/* 馬路口圓體(自行託管,離線與 file:/// 皆可用;400 = Regular、700 = Medium) */
 @font-face {
-  font-family: 'ChillDINGothic';
-  src: url('../fonts/ChillDINGothic-subset.woff2') format('woff2');
+  font-family: 'MarukoGothic';
+  src: url('../fonts/MarukoGothic-400.woff2') format('woff2');
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'MarukoGothic';
+  src: url('../fonts/MarukoGothic-700.woff2') format('woff2');
+  font-weight: 500 900;
   font-style: normal;
   font-display: swap;
 }
@@ -69,7 +76,7 @@
   --bank-fubon: #0284C7;
 
   /* ---- 排版、圓角、陰影 ---- */
-  --font-family-base: 'ChillDINGothic', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-family-base: 'MarukoGothic', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
   --radius-sm: 4px;
   --radius-md: 4px;
   --radius-lg: 6px;
@@ -242,6 +249,10 @@ body {
   font-size: 0.78rem;
   line-height: 1.25;
   text-align: center;
+  /* 圓體字較寬:圖示在上、文字在下且不換行,避免「重新整理」被擠成兩行 */
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
 }
 
 @media (min-width: 768px) {
@@ -255,6 +266,8 @@ body {
     padding: 10px 18px;
     min-height: 0;
     font-size: 0.9rem;
+    flex-direction: row;
+    gap: 6px;
   }
 }
 
