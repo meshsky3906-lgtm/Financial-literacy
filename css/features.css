@@ -162,3 +162,18 @@
 .tx-edit-row input { width: 100%; padding: 10px; font-size: 1.1rem; border: 1px solid var(--surface-border); border-radius: var(--radius-sm); background: var(--surface-glass); color: var(--text-primary); font-family: inherit; }
 .tx-edit-hint { margin: 8px 0 10px; font-size: 0.85rem; color: var(--text-secondary); min-height: 1.2em; }
 .tx-edited-mark { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ---- 支付帳戶:底部彈出選單 ---- */
+.account-cards-select { display: block; }
+.account-trigger { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; font-size: 1rem; font-family: inherit; text-align: left; border: 1px solid var(--surface-border-bright); border-radius: var(--radius-sm); background: var(--surface-glass); color: var(--text-primary); cursor: pointer; }
+.account-trigger-sub { font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+.account-sheet { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,0.4); display: none; align-items: flex-end; justify-content: center; }
+.account-sheet.open { display: flex; }
+.account-sheet-panel { width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto; background: var(--surface-glass-modal); border-radius: 12px 12px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,0.2); animation: accSheetUp .2s ease-out; }
+@keyframes accSheetUp { from { transform: translateY(30px); opacity: .6; } to { transform: none; opacity: 1; } }
+.account-sheet-handle { width: 36px; height: 4px; background: var(--surface-border-bright); border-radius: 2px; margin: 0 auto 10px; }
+.account-sheet-group { font-size: 0.8rem; color: var(--text-muted); margin: 10px 0 6px; }
+.account-row { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 12px; margin-bottom: 6px; font-family: inherit; font-size: 0.95rem; text-align: left; border: 1px solid var(--surface-border); border-radius: var(--radius-sm); background: var(--surface-glass); color: var(--text-primary); cursor: pointer; }
+.account-row b { font-weight: 600; }
+.account-row i { font-style: normal; font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; }
+.account-row.active { border-color: var(--brand); background: var(--brand-soft); }

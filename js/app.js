@@ -900,36 +900,69 @@
         });
       }
 
+      // 支付帳戶:點欄位從底部滑出選單(分「現金與專戶」「信用卡」兩組),大按鈕、帶餘額 / 待繳,不易點錯
       function renderAccountSelectOptions(type = 'expense') {
         const container = document.getElementById('account-select-container');
         const defaultAccId = 'acc_bank_main';
-        currentEntryState.accountId = defaultAccId;
-        const targetAcc = appState.accounts.find(a => a.id === defaultAccId);
-        currentEntryState.accountName = targetAcc ? targetAcc.name : '台幣主要活存 (薪轉/日常)';
+        const accounts = appState.accounts || [];
+        const initial = accounts.find(a => a.id === defaultAccId) || accounts[0];
+        currentEntryState.accountId = initial ? initial.id : defaultAccId;
+        currentEntryState.accountName = initial ? initial.name : '台幣主要活存 (薪轉/日常)';
 
-        container.innerHTML = '';
-        appState.accounts.forEach(acc => {
-          const opt = document.createElement('div');
-          let brandClass = acc.id === 'card_esun' ? 'esun' : acc.id === 'card_fubon' ? 'fubon' : '';
-          opt.className = `account-option ${brandClass} ${acc.id === defaultAccId ? 'active' : ''}`;
-          opt.innerHTML = `
-            <span style="font-size: 1.2rem;">${acc.icon || '💳'}</span>
-            <div style="text-align: left;">
-              <div style="font-size: 0.85rem; font-weight: 600; color: #FFF;">${acc.name}</div>
-              <div style="font-size: 0.72rem; color: var(--text-muted);">
-                ${acc.type === 'credit' ? `待繳: ${formatCurrency(acc.balance)}` : `餘額: ${formatCurrency(acc.balance)}`}
-              </div>
-            </div>
-          `;
-          opt.addEventListener('click', () => {
-            container.querySelectorAll('.account-option').forEach(o => o.classList.remove('active'));
-            opt.classList.add('active');
-            currentEntryState.accountId = acc.id;
-            currentEntryState.accountName = acc.name;
-            checkCreditRiskOnInput();
-          });
-          container.appendChild(opt);
+        // 移除上次渲染遺留的選單
+        const old = document.getElementById('account-sheet');
+        if (old) old.remove();
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.id = 'input-account';
+        trigger.className = 'account-trigger';
+        trigger.setAttribute('aria-haspopup', 'dialog');
+
+        const sheet = document.createElement('div');
+        sheet.id = 'account-sheet';
+        sheet.className = 'account-sheet';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-label', '選擇支付帳戶');
+
+        const rowHtml = (acc) => {
+          const label = acc.type === 'credit' ? '待繳' : '餘額';
+          return `<button type="button" class="account-row${acc.id === currentEntryState.accountId ? ' active' : ''}" data-acc="${acc.id}">
+              <b>${acc.name}</b><i>${label} ${formatCurrency(acc.balance)}${acc.id === currentEntryState.accountId ? ' ✓' : ''}</i>
+            </button>`;
+        };
+        const cash = accounts.filter(a => a.type !== 'credit');
+        const cards = accounts.filter(a => a.type === 'credit');
+        const paint = () => {
+          const cur = accounts.find(a => a.id === currentEntryState.accountId);
+          trigger.innerHTML = `<span>${cur ? cur.name : '請選擇帳戶'}</span><span class="account-trigger-sub">${cur ? (cur.type === 'credit' ? '待繳 ' : '餘額 ') + formatCurrency(cur.balance) : ''} ▾</span>`;
+          sheet.innerHTML = `<div class="account-sheet-panel">
+              <div class="account-sheet-handle"></div>
+              ${cash.length ? `<div class="account-sheet-group">現金與專戶</div>${cash.map(rowHtml).join('')}` : ''}
+              ${cards.length ? `<div class="account-sheet-group">信用卡(刷下去即記為支出)</div>${cards.map(rowHtml).join('')}` : ''}
+            </div>`;
+        };
+        const close = () => sheet.classList.remove('open');
+        trigger.addEventListener('click', () => { paint(); sheet.classList.add('open'); });
+        sheet.addEventListener('click', (e) => {
+          const row = e.target.closest('.account-row');
+          if (row) {
+            const acc = accounts.find(a => a.id === row.dataset.acc);
+            if (acc) {
+              currentEntryState.accountId = acc.id;
+              currentEntryState.accountName = acc.name;
+              paint();
+              checkCreditRiskOnInput();
+            }
+            close();
+          } else if (!e.target.closest('.account-sheet-panel')) {
+            close();   // 點選單外的暗色區域關閉
+          }
         });
+        paint();
+        container.innerHTML = '';
+        container.appendChild(trigger);
+        document.body.appendChild(sheet);
       }
 
       function checkCreditRiskOnInput() {
